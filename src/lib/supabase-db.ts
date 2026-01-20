@@ -12,13 +12,20 @@ export class SupabaseDBService {
   // Get user profile
   static async getUserProfile(userId: string): Promise<UserProfile | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("profiles")
       .select("*")
       .eq("id", userId)
       .single();
 
     if (error) {
-      console.error("Error fetching user profile:", error);
+      console.error("Error fetching user profile:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -28,13 +35,20 @@ export class SupabaseDBService {
   // Create or update user profile
   static async upsertUserProfile(profile: UserProfile): Promise<UserProfile | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("profiles")
       .upsert([profile], { onConflict: "id" })
       .select()
       .single();
 
     if (error) {
-      console.error("Error upserting user profile:", error);
+      console.error("Error upserting user profile:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -48,6 +62,7 @@ export class SupabaseDBService {
   // Get signals for a user
   static async getSignals(userId: string, limit = 20, offset = 0): Promise<Signal[]> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("signals")
       .select("*")
       .eq("user_id", userId)
@@ -55,7 +70,13 @@ export class SupabaseDBService {
       .range(offset, offset + limit - 1);
 
     if (error) {
-      console.error("Error fetching signals:", error);
+      console.error("Error fetching signals:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return [];
     }
 
@@ -65,13 +86,20 @@ export class SupabaseDBService {
   // Create a new signal
   static async createSignal(signal: Omit<Signal, "id">): Promise<Signal | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("signals")
-      .insert([{ ...signal, user_id: signal.user_id }])
+      .insert([signal])
       .select()
       .single();
 
     if (error) {
-      console.error("Error creating signal:", error);
+      console.error("Error creating signal:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -81,6 +109,7 @@ export class SupabaseDBService {
   // Update a signal
   static async updateSignal(signalId: string, updates: Partial<Signal>): Promise<Signal | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("signals")
       .update(updates)
       .eq("id", signalId)
@@ -88,7 +117,13 @@ export class SupabaseDBService {
       .single();
 
     if (error) {
-      console.error("Error updating signal:", error);
+      console.error("Error updating signal:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -98,12 +133,19 @@ export class SupabaseDBService {
   // Delete a signal
   static async deleteSignal(signalId: string): Promise<boolean> {
     const { error } = await supabase
+      .schema("intelligene")
       .from("signals")
       .delete()
       .eq("id", signalId);
 
     if (error) {
-      console.error("Error deleting signal:", error);
+      console.error("Error deleting signal:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return false;
     }
 
@@ -117,11 +159,18 @@ export class SupabaseDBService {
   // Get all datasets
   static async getDatasets(): Promise<Dataset[]> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("datasets")
       .select("*");
 
     if (error) {
-      console.error("Error fetching datasets:", error);
+      console.error("Error fetching datasets:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return [];
     }
 
@@ -131,13 +180,20 @@ export class SupabaseDBService {
   // Get a specific dataset
   static async getDataset(datasetId: string): Promise<Dataset | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("datasets")
       .select("*")
       .eq("id", datasetId)
       .single();
 
     if (error) {
-      console.error("Error fetching dataset:", error);
+      console.error("Error fetching dataset:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -151,12 +207,19 @@ export class SupabaseDBService {
   // Get alerts for a user
   static async getAlerts(userId: string): Promise<AlertRule[]> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("alerts")
       .select("*")
       .eq("user_id", userId);
 
     if (error) {
-      console.error("Error fetching alerts:", error);
+      console.error("Error fetching alerts:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return [];
     }
 
@@ -166,13 +229,20 @@ export class SupabaseDBService {
   // Create a new alert
   static async createAlert(alert: Omit<AlertRule, "id">): Promise<AlertRule | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("alerts")
-      .insert([{ ...alert, user_id: alert.user_id }])
+      .insert([alert])
       .select()
       .single();
 
     if (error) {
-      console.error("Error creating alert:", error);
+      console.error("Error creating alert:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -182,6 +252,7 @@ export class SupabaseDBService {
   // Update an alert
   static async updateAlert(alertId: string, updates: Partial<AlertRule>): Promise<AlertRule | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("alerts")
       .update(updates)
       .eq("id", alertId)
@@ -189,7 +260,13 @@ export class SupabaseDBService {
       .single();
 
     if (error) {
-      console.error("Error updating alert:", error);
+      console.error("Error updating alert:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -199,12 +276,19 @@ export class SupabaseDBService {
   // Delete an alert
   static async deleteAlert(alertId: string): Promise<boolean> {
     const { error } = await supabase
+      .schema("intelligene")
       .from("alerts")
       .delete()
       .eq("id", alertId);
 
     if (error) {
-      console.error("Error deleting alert:", error);
+      console.error("Error deleting alert:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return false;
     }
 
@@ -218,6 +302,7 @@ export class SupabaseDBService {
   // Get notifications for a user
   static async getNotifications(userId: string, limit = 20, offset = 0): Promise<Notification[]> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("notifications")
       .select("*")
       .eq("user_id", userId)
@@ -225,7 +310,13 @@ export class SupabaseDBService {
       .range(offset, offset + limit - 1);
 
     if (error) {
-      console.error("Error fetching notifications:", error);
+      console.error("Error fetching notifications:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return [];
     }
 
@@ -235,13 +326,20 @@ export class SupabaseDBService {
   // Create a new notification
   static async createNotification(notification: Omit<Notification, "id">): Promise<Notification | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("notifications")
-      .insert([{ ...notification, user_id: notification.user_id }])
+      .insert([notification])
       .select()
       .single();
 
     if (error) {
-      console.error("Error creating notification:", error);
+      console.error("Error creating notification:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -251,6 +349,7 @@ export class SupabaseDBService {
   // Update a notification
   static async updateNotification(notificationId: string, updates: Partial<Notification>): Promise<Notification | null> {
     const { data, error } = await supabase
+      .schema("intelligene")
       .from("notifications")
       .update(updates)
       .eq("id", notificationId)
@@ -258,7 +357,13 @@ export class SupabaseDBService {
       .single();
 
     if (error) {
-      console.error("Error updating notification:", error);
+      console.error("Error updating notification:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return null;
     }
 
@@ -268,13 +373,20 @@ export class SupabaseDBService {
   // Mark notifications as read
   static async markNotificationsAsRead(userId: string, notificationIds: string[]): Promise<boolean> {
     const { error } = await supabase
+      .schema("intelligene")
       .from("notifications")
       .update({ read: true })
       .eq("user_id", userId)
       .in("id", notificationIds);
 
     if (error) {
-      console.error("Error marking notifications as read:", error);
+      console.error("Error marking notifications as read:", {
+        error: error,
+        message: error?.message,
+        details: error?.details,
+        hint: error?.hint,
+        code: error?.code
+      });
       return false;
     }
 

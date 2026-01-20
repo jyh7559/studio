@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect, useContext } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   Zap, Bell, Lock, ArrowUpRight, Flame, Trophy, Crown, Activity, Loader2
@@ -9,6 +9,7 @@ import { ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { motion } from 'framer-motion';
 
 import { useAuth } from '@/context/auth-context';
+import { useLayout } from '@/context/layout-context';
 import { SupabaseDBService } from '@/lib/supabase-db';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -16,14 +17,10 @@ import { Button } from '@/components/ui/button';
 import { SignalCard } from '@/components/dashboard/signal-card';
 import type { Signal } from '@/lib/types';
 
-// A bit of a hack to get the setUpgradeModalOpen function from the layout
-const LayoutContext = React.createContext<{ setUpgradeOpen: (open: boolean) => void }>({ setUpgradeOpen: () => {} });
-
-// This component will be wrapped in AuthenticatedLayout, which provides the context.
-const DashboardPageContent = () => {
+export default function DashboardPage() {
     const { user } = useAuth();
+    const { setUpgradeModalOpen } = useLayout();
     const router = useRouter();
-    const { setUpgradeOpen } = useContext(LayoutContext);
     const [signals, setSignals] = useState<Signal[]>([]);
     const [loadingSignals, setLoadingSignals] = useState(true);
 
@@ -49,7 +46,7 @@ const DashboardPageContent = () => {
         setLoadingSignals(false);
       }
     }, [user?.id, user?.plan]);
-    
+
     if (!user) return null;
 
     const chartData = [
@@ -58,7 +55,7 @@ const DashboardPageContent = () => {
         { name: 'Fri', signals: 700 }, { name: 'Sat', signals: 200 },
         { name: 'Sun', signals: 350 },
     ];
-    
+
     const xpToNextLevel = 2000;
     const progress = (user.xp / xpToNextLevel) * 100;
 
@@ -115,7 +112,7 @@ const DashboardPageContent = () => {
                     <h3 className="text-2xl font-code text-white mt-2 group-hover:text-primary">8</h3>
                     <span className="text-slate-500 text-xs mt-2">Active Rules</span>
                 </Card>
-                <Card onClick={() => setUpgradeOpen(true)} className="cursor-pointer border-purple-900/30 bg-purple-900/5 hover:border-purple-500/50 group transition-all">
+                <Card onClick={() => setUpgradeModalOpen(true)} className="cursor-pointer border-purple-900/30 bg-purple-900/5 hover:border-purple-500/50 group transition-all">
                     <div className="flex justify-between items-start">
                         <p className="text-purple-300 text-sm">Missed Signals</p>
                         <Lock size={20} className="text-purple-500/50 group-hover:text-purple-400 transition-colors" />
@@ -134,7 +131,7 @@ const DashboardPageContent = () => {
                     </div>
                 </Card>
             </div>
-            
+
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2 space-y-4">
                     <div className="flex items-center justify-between">
@@ -178,47 +175,4 @@ const DashboardPageContent = () => {
             </div>
         </div>
     );
-}
-
-// Parent component to provide context to the page
-import React from 'react';
-import { AppLayout } from '@/components/layout/app-layout';
-
-export default function DashboardPage() {
-    const { user } = useAuth();
-    
-    // This is a bit of a pattern to get props from a layout to a page in App Router
-    const findLayout = (el: any): any => {
-        if (el.type === AppLayout) return el;
-        if (el.props && el.props.children) {
-            let child;
-            React.Children.forEach(el.props.children, c => {
-                if (c) child = findLayout(c)
-            })
-            return child;
-        }
-    };
-    
-    // We get the setUpgradeOpen function from the layout this way
-    const [setUpgradeOpen, setSetUpgradeOpen] = React.useState(() => (b: boolean) => {});
-    const ref = React.useRef<any>();
-    
-    React.useEffect(() => {
-        if(ref.current) {
-            const layout = findLayout(ref.current);
-            if (layout) {
-                setSetUpgradeOpen(() => layout.props.setUpgradeModalOpen);
-            }
-        }
-    }, [ref, user]);
-
-    if (!user) return null;
-
-    return (
-        <div ref={ref} className="h-full w-full">
-            <LayoutContext.Provider value={{ setUpgradeOpen }}>
-                <DashboardPageContent />
-            </LayoutContext.Provider>
-        </div>
-    )
 }

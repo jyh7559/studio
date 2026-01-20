@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useContext } from 'react';
+import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/auth-context';
 import { PLANS, DATASETS } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
@@ -16,6 +17,7 @@ const LayoutContext = React.createContext<{ setUpgradeOpen: (open: boolean) => v
 const DatasetTable = ({ datasetId }: { datasetId: string }) => {
     const { user } = useAuth();
     const { setUpgradeOpen } = useContext(LayoutContext);
+    const router = useRouter();
     const [selectedRow, setSelectedRow] = useState<number | null>(null);
 
     const dataset = DATASETS.find(d => d.id === datasetId) || DATASETS[0];
@@ -42,7 +44,7 @@ const DatasetTable = ({ datasetId }: { datasetId: string }) => {
                 <div className="flex items-start justify-between">
                     <div>
                         <div className="flex items-center gap-2 text-slate-400 text-xs mb-1">
-                            <span className="hover:text-white cursor-pointer">Datasets</span>
+                            <span className="hover:text-white cursor-pointer" onClick={() => router.push('/datasets')}>Datasets</span>
                             <ChevronRight size={10} />
                             <span className="text-white">{dataset.name}</span>
                         </div>
@@ -140,11 +142,12 @@ const DatasetTable = ({ datasetId }: { datasetId: string }) => {
     );
 };
 
-export default function DatasetDetailPage({ params }: { params: { id: string } }) {
+export default function DatasetDetailPage({ params }: { params: Promise<{ id: string }> }) {
     const { user } = useAuth();
+    const resolvedParams = React.use(params);
     const [setUpgradeOpen, setSetUpgradeOpen] = React.useState(() => (b: boolean) => {});
     const ref = React.useRef<any>();
-    
+
     React.useEffect(() => {
         if(ref.current) {
             const layout = findLayout(ref.current);
@@ -153,7 +156,7 @@ export default function DatasetDetailPage({ params }: { params: { id: string } }
             }
         }
     }, [ref, user]);
-    
+
     // Helper to find the AppLayout to get its props
      const findLayout = (el: any): any => {
         if (!el) return null;
@@ -174,7 +177,7 @@ export default function DatasetDetailPage({ params }: { params: { id: string } }
     return (
         <div ref={ref} className="h-full w-full">
             <LayoutContext.Provider value={{ setUpgradeOpen }}>
-                <DatasetTable datasetId={params.id} />
+                <DatasetTable datasetId={resolvedParams.id} />
             </LayoutContext.Provider>
         </div>
     );

@@ -1,20 +1,18 @@
 "use client";
 
-import React, { useState, useContext } from 'react';
+import { useState } from 'react';
 import { useAuth } from '@/context/auth-context';
+import { useLayout } from '@/context/layout-context';
 import { PLANS, MOCK_ALERTS } from '@/lib/mock-data';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { cn } from '@/lib/utils';
 import { Lock, Plus, Zap } from 'lucide-react';
-import { AppLayout } from '@/components/layout/app-layout';
 
-const LayoutContext = React.createContext<{ setUpgradeOpen: (open: boolean) => void }>({ setUpgradeOpen: () => {} });
-
-const AlertsPageContent = () => {
+export default function AlertsPage() {
     const { user } = useAuth();
-    const { setUpgradeOpen } = useContext(LayoutContext);
+    const { setUpgradeModalOpen } = useLayout();
     const [isCreateOpen, setIsCreateOpen] = useState(false);
 
     if (!user) return null;
@@ -25,7 +23,7 @@ const AlertsPageContent = () => {
 
     const handleCreateClick = () => {
         if (isLimitReached) {
-            setUpgradeOpen(true);
+            setUpgradeModalOpen(true);
         } else {
             // In a real app, this would open a creation form/modal
             setIsCreateOpen(true);
@@ -80,7 +78,7 @@ const AlertsPageContent = () => {
                 ))}
                 {user.plan === 'starter' && Array.from({ length: PLANS.pro.limits.alerts - 1 }).map((_, i) => (
                   (i < 1) &&
-                    <div key={i} onClick={() => setUpgradeOpen(true)} className="border border-dashed border-border rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-900/30 transition-colors group">
+                    <div key={i} onClick={() => setUpgradeModalOpen(true)} className="border border-dashed border-border rounded-xl p-6 flex flex-col items-center justify-center text-center cursor-pointer hover:bg-slate-900/30 transition-colors group">
                         <div className="w-10 h-10 bg-slate-900 rounded-full flex items-center justify-center text-slate-600 group-hover:text-purple-400 group-hover:bg-purple-500/10 transition-colors mb-2">
                             <Lock size={20} />
                         </div>
@@ -90,45 +88,6 @@ const AlertsPageContent = () => {
                 ))}
 
             </div>
-        </div>
-    );
-};
-
-export default function AlertsPage() {
-    const { user } = useAuth();
-    const [setUpgradeOpen, setSetUpgradeOpen] = React.useState(() => (b: boolean) => {});
-    const ref = React.useRef<any>();
-    
-    React.useEffect(() => {
-        if(ref.current) {
-            const layout = findLayout(ref.current);
-            if (layout) {
-                setSetUpgradeOpen(() => layout.props.setUpgradeModalOpen);
-            }
-        }
-    }, [ref, user]);
-    
-    const findLayout = (el: any): any => {
-        if (!el) return null;
-        if (el.type === AppLayout) return el;
-        if (el.props && el.props.children) {
-            let child : any = null;
-            React.Children.forEach(el.props.children, c => {
-                const found = findLayout(c);
-                if (found) child = found;
-            })
-            return child;
-        }
-        return null;
-    };
-    
-    if (!user) return null;
-
-    return (
-         <div ref={ref} className="h-full w-full">
-            <LayoutContext.Provider value={{ setUpgradeOpen }}>
-                <AlertsPageContent />
-            </LayoutContext.Provider>
         </div>
     );
 }

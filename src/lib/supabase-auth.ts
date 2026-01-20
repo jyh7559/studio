@@ -59,8 +59,13 @@ export class SupabaseAuthService {
    */
   static async getCurrentUser() {
     const { data: { user }, error } = await supabase.auth.getUser();
-    
+
     if (error) {
+      // Return null if no user is logged in (which is a valid state)
+      if (error.message.includes('Auth session missing!') || error.status === 401) {
+        return null;
+      }
+      // Throw for other errors
       throw new Error(error.message);
     }
 

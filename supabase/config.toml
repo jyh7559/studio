@@ -1,0 +1,23 @@
+# For detailed configuration reference, see: https://supabase.com/docs/guides/local-development/cli/config
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage", "auth", "intelligene"]
+extra_search_path = ["public", "extensions", "intelligene"]
+
+[db]
+port = 54322
+major_version = 15
+
+[studio]
+enabled = true
+port = 54323
+
+[auth]
+enabled = true
+jwt_expiry = 3600
+
+[analytics]
+enabled = false
+port = 54324

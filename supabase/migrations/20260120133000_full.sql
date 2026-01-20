@@ -1,11 +1,7 @@
 -- Supabase Database Schema for Intellizence Application
 
--- Enable Row Level Security (RLS)
-ALTER TABLE intelligene.profiles ENABLE ROW LEVEL SECURITY;
-ALTER TABLE intelligene.signals ENABLE ROW LEVEL SECURITY;
-ALTER TABLE intelligene.datasets ENABLE ROW LEVEL SECURITY;
-ALTER TABLE intelligene.alerts ENABLE ROW LEVEL SECURITY;
-ALTER TABLE intelligene.notifications ENABLE ROW LEVEL SECURITY;
+-- Create the intelligene schema if it doesn't exist
+CREATE SCHEMA IF NOT EXISTS intelligene;
 
 -- Create profiles table to store user information
 CREATE TABLE IF NOT EXISTS intelligene.profiles (
@@ -82,6 +78,13 @@ CREATE TABLE IF NOT EXISTS intelligene.notifications (
   created_at TIMESTAMP WITH TIME ZONE DEFAULT NOW()
 );
 
+-- Enable Row Level Security (RLS)
+ALTER TABLE intelligene.profiles ENABLE ROW LEVEL SECURITY;
+ALTER TABLE intelligene.signals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE intelligene.datasets ENABLE ROW LEVEL SECURITY;
+ALTER TABLE intelligene.alerts ENABLE ROW LEVEL SECURITY;
+ALTER TABLE intelligene.notifications ENABLE ROW LEVEL SECURITY;
+
 -- Create policies for RLS
 CREATE POLICY "Users can view own profile" ON intelligene.profiles
   FOR SELECT USING (auth.uid() = id);
@@ -140,5 +143,17 @@ CREATE TRIGGER update_signals_updated_at BEFORE UPDATE ON intelligene.signals
 CREATE TRIGGER update_datasets_updated_at BEFORE UPDATE ON intelligene.datasets
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
 
+
 CREATE TRIGGER update_alerts_updated_at BEFORE UPDATE ON intelligene.alerts
     FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
+
+-- KEY FIXES: Grant permissions to custom schema
+GRANT USAGE ON SCHEMA intelligene TO anon, authenticated, service_role;
+GRANT ALL ON ALL TABLES IN SCHEMA intelligene TO anon, authenticated, service_role;
+GRANT ALL ON ALL SEQUENCES IN SCHEMA intelligene TO anon, authenticated, service_role;
+GRANT ALL ON ALL ROUTINES IN SCHEMA intelligene TO anon, authenticated, service_role;
+
+-- KEY FIX: Allow users to insert their own profile
+CREATE POLICY "Users can insert own profile" ON intelligene.profiles
+  FOR INSERT WITH CHECK (auth.uid() = id);
+

@@ -29,8 +29,8 @@ export default function AuthenticatedLayout({
   }
 
   return (
-    <AppLayout 
-      user={user} 
+    <AppLayout
+      user={user}
       upgradeModalOpen={upgradeModalOpen}
       setUpgradeModalOpen={setUpgradeModalOpen}
     >

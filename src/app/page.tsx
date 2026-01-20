@@ -10,7 +10,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function LandingPage() {
-  const { login, user, loading, isAuthenticated } = useAuth();
+  const { login, signup, user, loading, isAuthenticated } = useAuth();
   const router = useRouter();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -66,7 +66,7 @@ export default function LandingPage() {
           </div>
           <CardTitle className="text-2xl text-center">Welcome to Intellizence</CardTitle>
           <CardDescription className="text-center">
-            Sign in to access real-time market intelligence and investment signals
+            Sign in or create an account to access real-time market intelligence and investment signals
           </CardDescription>
         </CardHeader>
         <CardContent>
@@ -115,9 +115,18 @@ export default function LandingPage() {
           <p className="text-xs text-muted-foreground text-center">
             By signing in, you agree to our Terms of Service and Privacy Policy
           </p>
-          <p className="text-sm text-muted-foreground mt-4 text-center">
-            Demo credentials: demo@example.com / password123
-          </p>
+          <div className="mt-4 w-full space-y-2">
+            <Button
+              variant="outline"
+              className="w-full"
+              onClick={() => {
+                setEmail('demo@example.com');
+                setPassword('password123');
+              }}
+            >
+              Use Demo Credentials
+            </Button>
+          </div>
         </CardFooter>
       </Card>
     </div>
