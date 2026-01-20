@@ -1,19 +1,20 @@
 "use client";
 
-import { useMemo, useContext } from 'react';
+import { useState, useEffect, useContext } from 'react';
 import { useRouter } from 'next/navigation';
 import {
-  Zap, Bell, Lock, ArrowUpRight, Flame, Trophy, Crown, Activity
+  Zap, Bell, Lock, ArrowUpRight, Flame, Trophy, Crown, Activity, Loader2
 } from 'lucide-react';
 import { ResponsiveContainer, AreaChart, Area } from 'recharts';
 import { motion } from 'framer-motion';
 
 import { useAuth } from '@/context/auth-context';
-import { generateSignals } from '@/lib/mock-data';
+import { SupabaseDBService } from '@/lib/supabase-db';
 import { Card } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { SignalCard } from '@/components/dashboard/signal-card';
+import type { Signal } from '@/lib/types';
 
 // A bit of a hack to get the setUpgradeModalOpen function from the layout
 const LayoutContext = React.createContext<{ setUpgradeOpen: (open: boolean) => void }>({ setUpgradeOpen: () => {} });
@@ -23,11 +24,34 @@ const DashboardPageContent = () => {
     const { user } = useAuth();
     const router = useRouter();
     const { setUpgradeOpen } = useContext(LayoutContext);
+    const [signals, setSignals] = useState<Signal[]>([]);
+    const [loadingSignals, setLoadingSignals] = useState(true);
+
+    useEffect(() => {
+      if (user?.id) {
+        const fetchSignals = async () => {
+          setLoadingSignals(true);
+          try {
+            const userSignals = await SupabaseDBService.getSignals(user.id, 5);
+            const signalsWithLock = userSignals.map(signal => ({
+                ...signal,
+                isLocked: user.plan === 'starter' && signal.isLocked,
+            }));
+            setSignals(signalsWithLock);
+          } catch (error) {
+            console.error("Failed to fetch signals", error);
+          } finally {
+            setLoadingSignals(false);
+          }
+        };
+        fetchSignals();
+      } else {
+        setLoadingSignals(false);
+      }
+    }, [user?.id, user?.plan]);
     
-    // This check is important because context might be default on first render
     if (!user) return null;
 
-    const signals = useMemo(() => generateSignals(5, user.plan), [user.plan]);
     const chartData = [
         { name: 'Mon', signals: 400 }, { name: 'Tue', signals: 300 },
         { name: 'Wed', signals: 550 }, { name: 'Thu', signals: 480 },
@@ -120,7 +144,17 @@ const DashboardPageContent = () => {
                         <Button variant="ghost" size="sm">Customize Feed</Button>
                     </div>
                     <div className="space-y-3">
-                        {signals.map(s => <SignalCard key={s.id} signal={s} />)}
+                        {loadingSignals ? (
+                          <div className="flex items-center justify-center p-8">
+                            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+                          </div>
+                        ) : signals.length > 0 ? (
+                            signals.map(s => <SignalCard key={s.id} signal={s} />)
+                        ) : (
+                          <Card className="text-center p-8 text-slate-500">
+                              No signals found.
+                          </Card>
+                        )}
                     </div>
                 </div>
                 <div className="space-y-6">
@@ -188,4 +222,3 @@ export default function DashboardPage() {
         </div>
     )
 }
-
