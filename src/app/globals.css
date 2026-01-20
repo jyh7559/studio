@@ -87,7 +87,3 @@
     border: none;
   }
 }
-
-div[data-next-badge="true"] {
-  display: none !important;
-}
