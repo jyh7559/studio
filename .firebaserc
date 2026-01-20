@@ -1,1 +1,8 @@
-{}
+{
+  "projects": {
+    "building": "studio-335801513-3aeec",
+    "default": "studio-335801513-3aeec"
+  },
+  "targets": {},
+  "etags": {}
+}
