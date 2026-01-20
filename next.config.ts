@@ -31,6 +31,9 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Enable static export for Firebase Hosting
+  output: 'export',
+  distDir: 'out',
 };
 
 export default nextConfig;
