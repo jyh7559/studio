@@ -1,4 +1,3 @@
-'use server';
 /**
  * @fileOverview Summarizes key insights about a company using available datasets.
  *
